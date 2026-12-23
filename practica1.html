@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuevo vídeo</title>
+</head>
+<body>
+    <p><strong id="cuenta">5</strong></p>
+    <button id="permiso" hidden>Permitir notificaciones</button>
+    <p id="mensaje"></p>
+    <a id="enlace" href="video.html" hidden>Ver el nuevo vídeo</a>
+    <p><a href="index.html">Volver al inicio</a></p>
+    <script>
+        const permiso = document.getElementById("permiso");
+        const mensaje = document.getElementById("mensaje");
+
+        function timeout(ms) {
+            return new Promise(function (resolve) {
+                setTimeout(resolve, ms);
+            });
+        }
+
+        if ("Notification" in window && Notification.permission === "default") {
+            permiso.hidden = false;
+            permiso.onclick = async function () {
+                await Notification.requestPermission();
+                permiso.hidden = true;
+            };
+        }
+
+        async function cuentaAtras() {
+            for (let i = 5; i > 0; i--) {
+                await timeout(1000);
+                document.getElementById("cuenta").textContent = i - 1;
+            }
+
+            permiso.hidden = true;
+            document.getElementById("enlace").hidden = false;
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    const aviso = new Notification("Nuevo vídeo publicado", {
+                        body: "Haz clic para ver el vídeo."
+                    });
+                    aviso.onclick = function () {
+                        aviso.close();
+                        window.focus();
+                        window.open("video.html", "_blank");
+                    };
+                    return;
+                } catch (error) {
+                    mensaje.textContent = "No se pudo mostrar la notificación.";
+                }
+            } else {
+                mensaje.textContent = "Las notificaciones no están activadas.";
+            }
+        }
+
+        cuentaAtras();
+    </script>
+</body>
+</html>

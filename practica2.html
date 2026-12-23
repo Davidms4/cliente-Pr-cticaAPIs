@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Captura de vídeo y audio</title>
+</head>
+<body>
+    <h1>Captura de vídeo y audio</h1>
+    <video id="vista" width="480" style="max-width:100%" autoplay muted playsinline></video>
+    <p>
+        <button id="iniciar">Iniciar captura</button>
+        <button id="detener" disabled>Detener captura</button>
+    </p>
+    <p id="estado"></p>
+    <a id="descarga" hidden>Descargar grabación</a>
+    <p><a href="index.html">Volver al inicio</a></p>
+    <script>
+        const iniciar = document.getElementById("iniciar");
+        const detener = document.getElementById("detener");
+        const vista = document.getElementById("vista");
+        const estado = document.getElementById("estado");
+        const descarga = document.getElementById("descarga");
+        let grabador;
+
+        function cerrarCamara() {
+            if (vista.srcObject) {
+                for (const pista of vista.srcObject.getTracks()) {
+                    pista.stop();
+                }
+                vista.srcObject = null;
+            }
+        }
+
+        iniciar.onclick = async function () {
+            iniciar.disabled = true;
+            estado.textContent = "Esperando permiso...";
+            try {
+                const flujo = await navigator.mediaDevices.getUserMedia({
+                    video: true, audio: true
+                });
+                vista.srcObject = flujo;
+                grabador = new MediaRecorder(flujo);
+                const partes = [];
+
+                grabador.ondataavailable = function (evento) {
+                    partes.push(evento.data);
+                };
+
+                grabador.onstop = function () {
+                    cerrarCamara();
+                    const archivo = new Blob(partes, { type: grabador.mimeType });
+                    if (descarga.href) {
+                        URL.revokeObjectURL(descarga.href);
+                    }
+                    descarga.href = URL.createObjectURL(archivo);
+                    descarga.download = grabador.mimeType.includes("mp4") ? "captura.mp4" : "captura.webm";
+                    descarga.hidden = false;
+                    estado.textContent = "Grabación terminada.";
+                    iniciar.disabled = false;
+                    detener.disabled = true;
+                };
+
+                grabador.start();
+                descarga.hidden = true;
+                detener.disabled = false;
+                estado.textContent = "Grabando...";
+            } catch (error) {
+                cerrarCamara();
+                estado.textContent = "No se ha podido grabar. Revisa los permisos de cámara y micrófono.";
+                iniciar.disabled = false;
+            }
+        };
+
+        detener.onclick = function () {
+            detener.disabled = true;
+            grabador.stop();
+        };
+
+        window.onpagehide = cerrarCamara;
+    </script>
+</body>
+</html>

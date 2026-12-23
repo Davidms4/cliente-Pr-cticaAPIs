@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>UD9 - APIs</title>
+</head>
+<body>
+    <h1>Prácticas de APIs</h1>
+    <p>David Marimón Sarmiento</p>
+    <ul>
+        <li><a href="practica1.html" id="abrir">Práctica 1: aviso de nuevo vídeo</a></li>
+        <li><a href="practica2.html">Práctica 2: grabar vídeo y audio</a></li>
+    </ul>
+    <script>
+        // Pedimos permiso con el clic antes de empezar la cuenta atrás.
+        document.getElementById("abrir").onclick = async function (evento) {
+            if ("Notification" in window && Notification.permission === "default") {
+                evento.preventDefault();
+                try {
+                    await Notification.requestPermission();
+                } finally {
+                    location.href = "practica1.html";
+                }
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reproducir vídeo</title>
+</head>
+<body>
+    <video id="video" width="480" style="max-width:100%; cursor:pointer" playsinline></video>
+    <p id="duracion"></p>
+
+    <script>
+        const video = document.getElementById("video");
+        const texto = document.getElementById("duracion");
+
+        video.onclick = function () {
+            if (video.paused) {
+                video.play().catch(function () {
+                    texto.textContent = "No se pudo reproducir el vídeo.";
+                });
+            } else {
+                video.pause();
+            }
+        };
+
+        video.oncontextmenu = function (evento) {
+            evento.preventDefault();
+            if (!Number.isFinite(video.duration)) {
+                texto.textContent = "Duración no disponible.";
+                return;
+            }
+            const minutos = Math.floor(video.duration / 60);
+            const segundos = Math.floor(video.duration % 60);
+            texto.textContent = "Duración: " + minutos + ":" + String(segundos).padStart(2, "0");
+        };
+
+        video.onerror = function () {
+            texto.textContent = "No se ha podido cargar video.mp4.";
+        };
+        video.src = "video.mp4";
+    </script>
+</body>
+</html>
